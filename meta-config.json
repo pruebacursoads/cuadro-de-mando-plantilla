@@ -1,9 +1,8 @@
 {
+  "_nota": "No necesitas editar este archivo. Los datos de tu negocio los escribes en las instrucciones de la tarea de Claude. Aquí solo están las reglas de las alertas.",
   "marca": "Tu Negocio",
-  "cuentaMeta": "PON_AQUI_EL_ID_DE_TU_CUENTA",
+  "cuentaMeta": "",
   "simboloMoneda": "S/",
-  "negocio": "Describe tu negocio en una frase: qué vendes, a quién y cómo (por ejemplo: postres saludables con delivery y ventas por WhatsApp).",
-  "duenio": "Nombre de quien lee el mensaje diario",
   "metricaEstrella": "conversaciones de WhatsApp y compras",
   "umbrales": {
     "caidaCtrPct": 15,

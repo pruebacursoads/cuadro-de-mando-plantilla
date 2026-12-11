@@ -128,7 +128,8 @@ const plataformas = (raw.plataforma_30d || []).map((p) => ({ plataforma: p.publi
 // ---------- motor de reglas (umbrales en meta-config.json) ----------
 const U = cfg.umbrales, alertas = [];
 const add = (nivel, titulo, detalle, orden = null) => alertas.push({ nivel, titulo, detalle, orden });
-const MON = cfg.simboloMoneda || "S/";
+const MON = raw.simboloMoneda || cfg.simboloMoneda || "S/";
+const MARCA = raw.marca || cfg.marca || raw.cuenta?.nombre || "Mi negocio";
 const soles = (x) => `${MON}\u00a0${x?.toFixed(2)}`;
 const cCtr = cambio(s7.ctrTodos, p7.ctrTodos);
 if (cCtr != null && cCtr <= -U.caidaCtrPct) add("atencion", `El CTR bajó ${Math.abs(cCtr)} % esta semana`, `Pasó de ${p7.ctrTodos} % a ${s7.ctrTodos} % (últimos 7 días contra los 7 anteriores) con frecuencia baja: el creativo empieza a cansar o cambió la subasta. Conviene preparar un creativo nuevo antes de que suba el costo.`, null);
@@ -144,12 +145,12 @@ const mejor = activos.filter((a) => a.costoConversacion).sort((a, b) => a.costoC
 if (mejor && total.costoConversacion && mejor.costoConversacion <= total.costoConversacion * U.escalarSiCostoMenorA && mejor.frecuencia < U.frecuenciaFatiga && mejor.calidad === "ABOVE_AVERAGE") {
   const nuevo = r2(presupuestoDiario * (1 + U.escalarPct / 100));
   add("oportunidad", `Escalar: «${mejor.nombre}» consigue conversaciones a ${soles(mejor.costoConversacion)}`, `Frecuencia ${mejor.frecuencia} y calidad por encima del promedio. Subir el presupuesto del conjunto de ${soles(presupuestoDiario)} a ${soles(nuevo)} al día (+${U.escalarPct} %).`,
-    `En la cuenta de ${cfg.marca} (${raw.cuenta.id}), sube el presupuesto diario del conjunto activo «${conjuntos[0]?.name}» de ${soles(presupuestoDiario)} a ${soles(nuevo)}. Muéstrame el cambio y pide mi confirmación antes de aplicarlo.`);
+    `En la cuenta de ${MARCA} (${raw.cuenta.id}), sube el presupuesto diario del conjunto activo «${conjuntos[0]?.name}» de ${soles(presupuestoDiario)} a ${soles(nuevo)}. Muéstrame el cambio y pide mi confirmación antes de aplicarlo.`);
 }
 for (const a of anuncios) {
-  if (a.frecuencia >= U.frecuenciaFatiga) add("alerta", `Fatiga en «${a.nombre}»: frecuencia ${a.frecuencia}`, "Rotar el creativo.", `Pausa el anuncio «${a.nombre}» (id ${a.id}) en la cuenta de ${cfg.marca}. Pide mi confirmación antes.`);
-  if (a.estado === "ACTIVE" && total.costoCompra && a.gasto >= total.costoCompra * U.pausarSiGastoSinCompraX && a.compras === 0) add("alerta", `«${a.nombre}» gastó ${soles(a.gasto)} sin compras`, "Más de dos veces el costo por compra promedio.", `Pausa el anuncio «${a.nombre}» (id ${a.id}) en la cuenta de ${cfg.marca}. Pide mi confirmación antes.`);
-  if (a.estado === "ACTIVE" && a.gasto7 != null && s7.gasto > 0 && (a.gasto7 / s7.gasto) * 100 < U.anuncioOlvidadoPct) add("atencion", `Meta casi no le da entrega a «${a.nombre}»`, `Solo ${soles(a.gasto7)} de ${soles(s7.gasto)} en 7 días. Ocupa un espacio que podría usar un creativo nuevo.`, `Pausa el anuncio «${a.nombre}» (id ${a.id}) en la cuenta de ${cfg.marca} y sugiéreme qué creativo nuevo subir en su lugar. Pide mi confirmación antes de pausar.`);
+  if (a.frecuencia >= U.frecuenciaFatiga) add("alerta", `Fatiga en «${a.nombre}»: frecuencia ${a.frecuencia}`, "Rotar el creativo.", `Pausa el anuncio «${a.nombre}» (id ${a.id}) en la cuenta de ${MARCA}. Pide mi confirmación antes.`);
+  if (a.estado === "ACTIVE" && total.costoCompra && a.gasto >= total.costoCompra * U.pausarSiGastoSinCompraX && a.compras === 0) add("alerta", `«${a.nombre}» gastó ${soles(a.gasto)} sin compras`, "Más de dos veces el costo por compra promedio.", `Pausa el anuncio «${a.nombre}» (id ${a.id}) en la cuenta de ${MARCA}. Pide mi confirmación antes.`);
+  if (a.estado === "ACTIVE" && a.gasto7 != null && s7.gasto > 0 && (a.gasto7 / s7.gasto) * 100 < U.anuncioOlvidadoPct) add("atencion", `Meta casi no le da entrega a «${a.nombre}»`, `Solo ${soles(a.gasto7)} de ${soles(s7.gasto)} en 7 días. Ocupa un espacio que podría usar un creativo nuevo.`, `Pausa el anuncio «${a.nombre}» (id ${a.id}) en la cuenta de ${MARCA} y sugiéreme qué creativo nuevo subir en su lugar. Pide mi confirmación antes de pausar.`);
 }
 const top = [...edades].sort((a, b) => b.pctGasto - a.pctGasto);
 const dosTop = top.slice(0, 2);
@@ -170,7 +171,7 @@ const controles = [
 ];
 
 const salida = {
-  generado: raw.generado, cuenta: raw.cuenta, marca: cfg.marca, moneda: MON, demo: raw.demo === true,
+  generado: raw.generado, cuenta: raw.cuenta, marca: MARCA, moneda: MON, demo: raw.demo === true,
   rango: { desde: dias[0]?.fecha, hasta: dias.at(-1)?.fecha },
   presupuestoDiario, ritmo7: ritmo, total, ultimos7: s7, previos7: p7, kpis, dias, anuncios, edades, generos, plataformas, edadGenero, embudo,
   alertas, controles, calidadOk: controles.every((c) => c.ok),

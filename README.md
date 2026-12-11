@@ -15,45 +15,51 @@ Mientras no conectes tus cuentas verás **datos de ejemplo** con un aviso amaril
 
 ## Cómo instalarla
 
-Sigue la **guía visual**: https://claude.ai/artifact/VdDytJg5uU7eA78TYGtrJr (va paso a paso y solo usas el navegador).
+Sigue la **guía visual**: https://claude.ai/artifact/VdDytJg5uU7eA78TYGtrJr (va paso a paso).
 En resumen:
 
-1. **Use this template** → crea tu repositorio (privado).
-2. Edita `public/config.js` con tu nombre, tu marca y tus imágenes.
-3. **TikTok:** conecta TikTok Organic en Windsor.ai y guarda el secreto `WINDSOR_API_KEY` en GitHub.
-4. **Meta Ads:** pon el id de tu cuenta en `meta-config.json`, conecta el conector de Meta Ads en Claude, da acceso a la app de Claude a tu repositorio y crea la tarea programada con el texto de abajo.
-5. Importa el repositorio en **Vercel** y abre tu enlace.
+1. Pulsa **Use this template** → crea tu copia (privada).
+2. Clónala con tu asistente de IA: **Claude Code, Codex, Antigravity** o el que uses.
+3. Escríbele: `Lee INSTALAR.md y ayúdame a instalar mi Cuadro de Mando`.
+   Te hará unas preguntas, pondrá tu marca y revisará cada conexión contigo.
+
+Lo que solo tú puedes hacer (porque entras con tu contraseña): publicar en Vercel, conectar TikTok en Windsor.ai
+y conectar Meta Ads en Claude. La actualización diaria de Meta Ads usa una tarea programada de Claude en la nube,
+así que necesita una cuenta de Claude con plan de pago aunque programes con otro asistente.
 
 ### Texto para la tarea programada de Claude
 
-Repositorio: el tuyo. Horario: todos los días a las 7:15 a. m. Conector: Meta Ads. Herramientas: Bash, Read, Write, Edit, Glob, Grep.
+Repositorio: el tuyo. Horario: todos los días a las 7:15 a. m. Conector: Meta Ads.
+Completa las líneas de arriba con tus datos y pega todo:
 
 ```
-Actualiza el espacio de Meta Ads del Cuadro de Mando. Lee el archivo RUTINA-META.md de este
-repositorio y sigue sus 5 pasos al pie de la letra: lee meta-config.json, haz las seis consultas
-de solo lectura a la cuenta de Meta Ads indicada en cuentaMeta con el conector de Meta Ads, escribe
-public/meta/raw.json, corre node scripts/meta-calcular.mjs, escribe public/meta/analisis.json y haz
-commit, git pull --rebase origin main y push a main. Solo modificas archivos dentro de public/meta/.
-En Meta solo puedes leer: nunca crees, pauses, actives, dupliques, actualices ni borres nada.
-Ninguna cifra que escribas puede salir de otro lugar que public/meta/datos.json.
+Mi negocio se llama: (escribe aquí)
+Vendo: (escribe aquí, por ejemplo: postres saludables por delivery en Lima)
+Mi cuenta de Meta Ads: (escribe su nombre o número; si solo tienes una, déjalo así)
+Moneda: S/
+El mensaje diario es para: (tu nombre o el de tu cliente)
+
+Cada mañana actualiza el espacio de Meta Ads de mi Cuadro de Mando: lee el archivo RUTINA-META.md
+de este repositorio y sigue sus pasos al pie de la letra, usando los datos de arriba. En Meta solo
+puedes leer: nunca crees, pauses, actives, dupliques, actualices ni borres nada.
 ```
 
 ## Qué hay dentro
 
 ```
 public/
-  config.js          ← lo único que editas para personalizar (nombres e imágenes)
+  config.js          ← opcional: otro nombre o tu foto/logo
   plataforma.css/js  ← menú lateral y selector de espacios (compartido)
   index.html         ← Vista general
   tiktok.html        ← espacio TikTok
   meta.html          ← espacio Meta Ads
   data.json          ← datos de TikTok (los escribe GitHub Actions)
   meta/              ← datos de Meta Ads (los escribe la tarea de Claude)
-  img/               ← tu foto y tu logo
+  img/               ← opcional: sube aquí tu foto o tu logo
 scripts/
   actualizar.mjs     ← trae TikTok desde Windsor.ai
   meta-calcular.mjs  ← calcula Meta Ads y verifica 5 controles de calidad
-meta-config.json     ← id de tu cuenta de Meta, moneda, tu negocio y los umbrales de las alertas
+meta-config.json     ← reglas de las alertas (no hace falta tocarlo)
 RUTINA-META.md       ← las instrucciones que sigue Claude cada mañana
 .github/workflows/   ← la automatización diaria de TikTok
 api/actualizar.js    ← botón «Actualizar» del tablero (opcional, necesita GITHUB_TOKEN en Vercel)

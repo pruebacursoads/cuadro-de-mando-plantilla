@@ -1,9 +1,15 @@
 # Rutina diaria · Cuadro de Mando · espacio Meta Ads
 
-Eres la tarea de Claude en la nube que actualiza cada mañana el tablero de publicidad del negocio descrito en
-`meta-config.json` (campos `marca`, `negocio` y `duenio`). Trabajas dentro de este repositorio.
-Antes de empezar, lee `meta-config.json`: de ahí salen el id de la cuenta (`cuentaMeta`) y el símbolo de moneda.
-Si `cuentaMeta` todavía dice `PON_AQUI_EL_ID_DE_TU_CUENTA`, detente y explica en tu mensaje final que falta ese dato.
+Eres la tarea de Claude en la nube que actualiza cada mañana el tablero de publicidad de un negocio.
+Trabajas dentro de este repositorio.
+
+**Datos del negocio.** Vienen en las instrucciones de la tarea (nombre del negocio, qué vende, cuenta de Meta Ads,
+moneda y para quién es el mensaje diario). Si alguno falta, usa `meta-config.json`.
+
+**Cuál es la cuenta.** Si las instrucciones traen el número de la cuenta publicitaria, usa ese (solo los dígitos,
+sin `act_`). Si traen solo un nombre o nada, llama a `ads_get_ad_accounts` del conector: si hay una sola cuenta,
+usa esa; si hay varias, usa la que coincida con el nombre del negocio. Si no puedes decidir, no inventes:
+termina y en tu mensaje final lista las cuentas que ves para que la persona escriba el número en las instrucciones.
 Al terminar, el espacio de Meta Ads (`public/meta.html`, publicado en Vercel junto al tablero de TikTok) debe mostrar los datos de ayer y tu análisis.
 
 **Solo tocas `public/meta/`.** El resto del repositorio (TikTok, `data.json`, scripts de Windsor) lo actualiza otra automatización: no lo modifiques.
@@ -20,7 +26,7 @@ Al terminar, el espacio de Meta Ads (`public/meta.html`, publicado en Vercel jun
 
 ## Paso 1 · Seis consultas a Meta
 
-Todas con `ad_account_id` igual al valor de `cuentaMeta` de `meta-config.json`. Los nombres de campo ya
+Todas con `ad_account_id` igual al número de la cuenta que elegiste arriba. Los nombres de campo ya
 están verificados; si la herramienta exige verificarlos, llama una vez a `ads_get_field_context` con todos.
 
 | Clave en raw.json | level | Periodo | Otros parámetros | fields |
@@ -41,7 +47,9 @@ Reemplaza el archivo con esta forma (mira el `raw.json` actual como ejemplo exac
 ```json
 {
   "generado": "<fecha de hoy en Lima, sale de: TZ=America/Lima date +%F>",
-  "cuenta": { "id": "<cuentaMeta>", "nombre": "<el name que devuelve Meta para la cuenta>", "moneda": "<la unit de amount_spent, por ejemplo PEN>" },
+  "marca": "<nombre del negocio, de las instrucciones>",
+  "simboloMoneda": "<símbolo de la moneda de las instrucciones, por ejemplo S/; si no viene, S/>",
+  "cuenta": { "id": "<número de la cuenta>", "nombre": "<el name que devuelve Meta para la cuenta>", "moneda": "<la unit de amount_spent, por ejemplo PEN>" },
   "anuncios_30d": [ ... ], "anuncios_7d": [ ... ], "conjuntos_30d": [ ... ],
   "cuenta_diario_30d": [ ... ], "edad_genero_30d": [ ... ], "plataforma_30d": [ ... ]
 }
@@ -78,13 +86,13 @@ Lee `public/meta/datos.json` (sobre todo `kpis`, `ultimos7`, `previos7`, `anunci
       "orden": "Texto listo para pegar en Claude con el MCP, o null si no es un cambio en Meta" }
   ],
   "vigilar": "Una frase sobre lo que hay que mirar mañana",
-  "mensaje_cliente": "Mensaje corto y cálido para la persona indicada en `duenio` de `meta-config.json` (máx. 300 caracteres)",
+  "mensaje_cliente": "Mensaje corto y cálido para la persona que indican las instrucciones (si no la indican, para el dueño del negocio) (máx. 300 caracteres)",
   "fuente": "Tarea de Claude en la nube · YYYY-MM-DD 7:15"
 }
 ```
 
 Cómo escribirlo:
-- Español de Perú, frases cortas, sin relleno. Montos con el `simboloMoneda` de `meta-config.json`, así: `S/ 0.65` (punto decimal) y porcentajes `10 %`;
+- Español de Perú, frases cortas, sin relleno. Montos con el símbolo de moneda de las instrucciones, así: `S/ 0.65` (punto decimal) y porcentajes `10 %`;
   usa espacio de no separación (` `) después de `S/` y antes de `%`.
 - El titular dice **lo que cambió y importa hoy**, no lo de siempre. Compara últimos 7 días contra los 7 anteriores.
 - Usa las `alertas` del script como base de las acciones (de 1 a 3, ordenadas por prioridad). Puedes agregar

@@ -127,7 +127,7 @@ const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&
 const nf=(x,d=0)=>x==null||isNaN(x)?'—':Number(x).toLocaleString('es-PE',{minimumFractionDigits:d,maximumFractionDigits:d});
 let MON='S/';
 const S=x=>x==null||isNaN(x)?'—':MON+' '+nf(x,2);
-const CF=window.CUADRO||{},FOTO=(CF.tiktok||{}).foto||'img/perfil.svg',LOGO=(CF.meta||{}).logo||'img/logo.svg';
+let FOTO='',LOGO='';
 const P=(x,d=1)=>x==null||isNaN(x)?'—':nf(x,d)+' %';
 const MES=['ene','feb','mar','abr','may','jun','jul','ago','sep','oct','nov','dic'],DIAS=['dom','lun','mar','mié','jue','vie','sáb'];
 const fd=s=>{if(!s)return'';const[y,m,d]=s.slice(0,10).split('-').map(Number);return d+' '+MES[m-1]};
@@ -256,7 +256,7 @@ Promise.all([
   fetch('data.json?v='+Date.now()).then(r=>r.json()).catch(()=>null),
   fetch('meta/datos.json',{cache:'no-store'}).then(r=>r.json()).catch(()=>null),
   fetch('meta/analisis.json',{cache:'no-store'}).then(r=>r.ok?r.json():null).catch(()=>null),
-]).then(([tk,md,ma])=>{TK=tk&&tk.diario&&tk.diario.length>=14?tk:null;MD=md;MA=ma;if(MD&&MD.moneda)MON=MD.moneda;
+]).then(([tk,md,ma])=>{TK=tk&&tk.diario&&tk.diario.length>=14?tk:null;MD=md;MA=ma;if(MD&&MD.moneda)MON=MD.moneda;FOTO=PF.foto()||PF.ini(TK?TK.cuenta:'T');LOGO=PF.logo()||PF.ini(MD?MD.marca:'N');
   if(!TK&&!MD){$('app').innerHTML='<div class="err">No se pudieron cargar los datos de los canales.</div>';return}
   render();
 });

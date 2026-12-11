@@ -1,21 +1,12 @@
 /* =====================================================================
-   TU CUADRO DE MANDO · lo único que necesitas editar para personalizarlo
-   Cambia los textos entre comillas y guarda. Las imágenes van en public/img/
+   CUADRO DE MANDO · ajustes opcionales
+   No necesitas tocar este archivo: los nombres se ponen solos con los de
+   tus cuentas y, si no hay foto, se muestra la inicial de tu marca.
+   Úsalo solo si quieres un nombre o una imagen distintos.
    ===================================================================== */
 window.CUADRO = {
-  // Nombre que aparece arriba del menú
   plataforma: "Cuadro de Mando",
   lema: "MARKETING CON DATOS",
-
-  // Espacio de TikTok orgánico
-  tiktok: {
-    nombre: "Tu Marca",          // tu nombre o el de tu marca
-    foto: "img/perfil.svg",      // tu foto (por ejemplo img/perfil.jpg)
-  },
-
-  // Espacio de Meta Ads (Facebook e Instagram)
-  meta: {
-    marca: "Tu Negocio",         // nombre del negocio que anuncia
-    logo: "img/logo.svg",        // logo del negocio (por ejemplo img/logo.png)
-  },
+  tiktok: { nombre: "", foto: "" },   // vacío = automático
+  meta: { marca: "", logo: "" },      // vacío = automático
 };

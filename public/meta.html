@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="robots" content="noindex,nofollow">
 <title>Meta Ads · Cuadro de Mando</title>
-<link rel="icon" href="img/logo.svg">
+
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Poppins:wght@500;600;700;800&display=swap">
@@ -438,7 +438,7 @@ function vMando(){
   const fb=D.plataformas.find(x=>x.plataforma==='facebook')||{},ig=D.plataformas.find(x=>x.plataforma==='instagram')||{};
   const arrow=(c,dir)=>{const good=(c>=0)===(dir>0);return`<em class="${Math.abs(c)<1?'':good?'good':'bad'}">${c>=0?'▲':'▼'} ${nf(Math.abs(c),1)} %`};
   return`
-  <section class="hero"><img class="mark" src="${(window.CUADRO&&CUADRO.meta&&CUADRO.meta.logo)||'img/logo.svg'}" alt=""><span class="tag"><i></i>Análisis de Claude · ${fdl(A?.fecha||D.generado)}</span>
+  <section class="hero"><img class="mark" src="${PF.logo()||PF.ini(D.marca)}" alt=""><span class="tag"><i></i>Análisis de Claude · ${fdl(A?.fecha||D.generado)}</span>
     <h1>${esc(A?.titular||`${nf(t.conversaciones)} conversaciones en 30 días`)}</h1>
     <p>${esc((A?.resumen||[])[0]||'')}</p>
     <div class="hero-stats">
