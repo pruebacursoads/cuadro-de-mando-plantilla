@@ -1,0 +1,23 @@
+{
+  "marca": "Tu Negocio",
+  "cuentaMeta": "PON_AQUI_EL_ID_DE_TU_CUENTA",
+  "simboloMoneda": "S/",
+  "negocio": "Describe tu negocio en una frase: qué vendes, a quién y cómo (por ejemplo: postres saludables con delivery y ventas por WhatsApp).",
+  "duenio": "Nombre de quien lee el mensaje diario",
+  "metricaEstrella": "conversaciones de WhatsApp y compras",
+  "umbrales": {
+    "caidaCtrPct": 15,
+    "subidaCostoPct": 20,
+    "caidaComprasPct": 25,
+    "hookBueno": 30,
+    "hookDebil": 20,
+    "holdDebil": 25,
+    "frecuenciaFatiga": 3,
+    "escalarSiCostoMenorA": 0.9,
+    "escalarPct": 20,
+    "pausarSiGastoSinCompraX": 2,
+    "anuncioOlvidadoPct": 5,
+    "concentracionEdadPct": 60,
+    "ritmoMinimoPct": 85
+  }
+}
