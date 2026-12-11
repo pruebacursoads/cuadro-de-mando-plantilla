@@ -15,7 +15,7 @@ Tú haces los cambios y las revisiones. Ella solo responde preguntas y hace lo q
 
 ## Qué puedes tocar
 
-Solo `public/config.js`, `meta-config.json` (campos `marca` y `simboloMoneda` y, si la persona lo pide, `umbrales`)
+Solo `public/config.js`, `meta-config.json` (datos del negocio y, si la persona lo pide, `umbrales`)
 y `public/img/`. No cambies la lógica de `scripts/`, de las páginas ni de `RUTINA-META.md`.
 Después de cada cambio: guarda con un mensaje claro en español y súbelo a la rama `main`.
 
@@ -41,7 +41,7 @@ Luego:
 - En `public/config.js` pon el nombre del negocio en `meta.marca` (y en `tiktok.nombre` solo si quiere un nombre
   distinto al de su cuenta de TikTok). Si dio una imagen, cópiala a `public/img/` y escribe su ruta en `foto` o `logo`.
   Sin imagen, el tablero muestra la inicial de la marca: no hace falta nada.
-- En `meta-config.json` pon `marca` y `simboloMoneda`.
+- En `meta-config.json` pon `marca`, `negocio` (qué vende y dónde), `simboloMoneda` y `mensajePara`.
 - Guarda y sube los cambios. Di: "Listo, tu tablero ya lleva tu nombre."
 
 ## Paso 2 · Publicar el tablero en Vercel
@@ -73,51 +73,42 @@ Si falló, casi siempre es el nombre del secreto o la conexión en Windsor.
 
 ## Paso 4 · Meta Ads (si lo usa)
 
-La actualización diaria de Meta la hace **una tarea programada de Claude en la nube** con el conector de Meta Ads.
-Funciona aunque la persona programe con Codex, Antigravity u otro asistente, pero necesita una cuenta de Claude
-con plan de pago (Claude Code incluido).
+Funciona con cualquier asistente que tenga el **conector MCP de Meta Ads** (Claude, Codex, Antigravity…).
+Siempre en modo lectura: nunca crees, pauses ni cambies nada en Meta.
 
-La persona hace:
-1. En https://claude.ai/customize/connectors agregar el conector **Meta Ads** y entrar con el Facebook que
-   administra sus anuncios.
-2. En https://claude.ai/code conectar GitHub y dar acceso a su copia
-   (o en https://github.com/settings/installations → **Claude** → **Configure** → agregar su copia).
-
-Luego prepara este texto con sus datos del Paso 1:
+1. **Conectar Meta Ads.** Si tú ya tienes las herramientas `ads_get_ad_accounts` y `ads_get_ad_entities`,
+   este paso está hecho. Si no, guía a la persona para agregar el conector de Meta Ads en tu aplicación
+   (en Claude: https://claude.ai/customize/connectors) y entrar con el Facebook que administra sus anuncios.
+   Luego vuelve a revisar que tengas las herramientas.
+2. **Elegir la cuenta.** Llama a `ads_get_ad_accounts`. Si hay una sola, usa esa; si hay varias, muéstrale los
+   nombres y que elija. Guarda el número (sin `act_`) en `cuentaMeta` de `meta-config.json`, guarda y sube.
+3. **Primera actualización.** Sigue `RUTINA-META.md` tú mismo, ahora. Cuando termine, verifica en su enlace de Vercel
+   que `meta/datos.json` ya no trae `"demo": true`. Enséñale el titular del análisis.
+4. **Hacerlo diario.** Crea una tarea programada en tu propia aplicación (Claude, Codex y Antigravity tienen),
+   todos los días a las 7:15 a. m. de su zona, sobre esta copia, con el conector de Meta Ads, con este texto:
 
 ```
-Mi negocio se llama: <nombre>
-Vendo: <qué vende y dónde>
-Mi cuenta de Meta Ads: <nombre o número; si solo tiene una: "la única que tengo">
-Moneda: <símbolo>
-El mensaje diario es para: <persona>
-
-Cada mañana actualiza el espacio de Meta Ads de mi Cuadro de Mando: lee el archivo RUTINA-META.md
-de este repositorio y sigue sus pasos al pie de la letra, usando los datos de arriba. En Meta solo
-puedes leer: nunca crees, pauses, actives, dupliques, actualices ni borres nada.
+Cada mañana actualiza el espacio de Meta Ads de mi Cuadro de Mando: lee el archivo RUTINA-META.md de este
+repositorio y sigue sus pasos al pie de la letra. En Meta solo puedes leer: nunca crees, pauses, actives,
+dupliques, actualices ni borres nada.
 ```
 
-- **Si eres Claude Code** y tienes la herramienta de tareas programadas en la nube (`/schedule`): muéstrale la
-  configuración y, cuando diga que sí, créala. Repositorio: su copia. Horario: todos los días 7:15 a. m. en su zona
-  horaria (Lima: `CRON_TZ=America/Lima 15 7 * * *`). Conector: solo Meta Ads. Herramientas: Bash, Read, Write, Edit,
-  Glob, Grep. Instrucciones: el texto de arriba. Después ejecútala una vez.
-- **Si eres otro asistente** (Codex, Antigravity…) o no tienes esa herramienta: dale el enlace
-  https://claude.ai/code/routines y guíala: **New** → elegir su copia → horario diario 7:15 → conector Meta Ads →
-  pegar el texto → guardar → **Run now**.
-
-Verifica tú: unos minutos después descarga `meta/datos.json` de su enlace de Vercel. Está bien cuando ya no trae
-`"demo": true` y `marca` es su negocio. Si la tarea dice que no encontró la cuenta, pídele que escriba el número
-de su cuenta publicitaria (en el Administrador de anuncios, después de `act=`) en la línea "Mi cuenta de Meta Ads".
+   Si puedes crear la tarea tú (por ejemplo, Claude Code con `/schedule`), muéstrale la configuración y créala
+   cuando diga que sí. Si no, dale los pasos de su aplicación y el texto para pegar.
+   Dile si esa tarea corre en la nube o necesita la computadora encendida, según lo que indique su aplicación.
+   Si la tarea corre en la nube, la copia en GitHub debe darle acceso (en Claude: conectar GitHub en https://claude.ai/code).
+5. Recuérdale que también puede escribirte cuando quiera: «Actualiza mi Meta Ads».
 
 ## Paso 5 · Cierre
 
 Resume en una lista corta qué quedó funcionando, su enlace y a qué hora se actualiza cada cosa
-(TikTok: cada mañana, GitHub a veces se retrasa unas horas; Meta: 7:15 a. m.).
+(TikTok: cada mañana, GitHub a veces se retrasa unas horas; Meta: 7:15 a. m. o cuando te lo pida).
 Sugiere guardarlo en el celular: menú del navegador → **Añadir a pantalla de inicio**.
 
 ## Cambios que puede pedirte después
 
 - "Cambia el nombre de mi marca" → `public/config.js`.
 - "Pon mi logo" → copia la imagen a `public/img/` y escribe la ruta en `config.js`.
+- "Actualiza mi Meta Ads" → sigue `RUTINA-META.md`.
 - "Avísame antes cuando un anuncio se cansa" → baja `frecuenciaFatiga` en `meta-config.json` (explica qué hace).
 - Siempre guarda y sube el cambio, y dile que Vercel lo publica en uno o dos minutos.

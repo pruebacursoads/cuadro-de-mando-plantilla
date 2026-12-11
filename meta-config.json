@@ -1,8 +1,10 @@
 {
-  "_nota": "No necesitas editar este archivo. Los datos de tu negocio los escribes en las instrucciones de la tarea de Claude. Aquí solo están las reglas de las alertas.",
+  "_nota": "Los datos de tu negocio los llena tu asistente de IA al instalar. Abajo están las reglas de las alertas.",
   "marca": "Tu Negocio",
+  "negocio": "",
   "cuentaMeta": "",
   "simboloMoneda": "S/",
+  "mensajePara": "",
   "metricaEstrella": "conversaciones de WhatsApp y compras",
   "umbrales": {
     "caidaCtrPct": 15,

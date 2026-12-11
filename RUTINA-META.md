@@ -1,18 +1,20 @@
 # Rutina diaria · Cuadro de Mando · espacio Meta Ads
 
-Eres la tarea de Claude en la nube que actualiza cada mañana el tablero de publicidad de un negocio.
-Trabajas dentro de este repositorio.
+Eres el asistente de IA (Claude, Codex, Antigravity u otro con el conector MCP de Meta Ads) que actualiza el
+tablero de publicidad de un negocio: en una tarea programada cada mañana o cuando la persona te lo pide en el chat.
+Trabajas dentro de este repositorio. Las herramientas del conector se llaman igual en todos los asistentes
+(`ads_get_ad_entities`, `ads_get_ad_accounts`…), aunque tu aplicación les ponga un prefijo.
 
-**Datos del negocio.** Vienen en las instrucciones de la tarea (nombre del negocio, qué vende, cuenta de Meta Ads,
-moneda y para quién es el mensaje diario). Si alguno falta, usa `meta-config.json`.
+**Datos del negocio.** Están en `meta-config.json` (`marca`, `negocio`, `cuentaMeta`, `simboloMoneda`, `mensajePara`).
+Si las instrucciones de la tarea traen otros datos, mandan los de las instrucciones.
 
-**Cuál es la cuenta.** Si las instrucciones traen el número de la cuenta publicitaria, usa ese (solo los dígitos,
-sin `act_`). Si traen solo un nombre o nada, llama a `ads_get_ad_accounts` del conector: si hay una sola cuenta,
+**Cuál es la cuenta.** Si tienes el número de la cuenta publicitaria (`cuentaMeta` o las instrucciones), usa ese (solo los dígitos,
+sin `act_`). Si no hay número, llama a `ads_get_ad_accounts` del conector: si hay una sola cuenta,
 usa esa; si hay varias, usa la que coincida con el nombre del negocio. Si no puedes decidir, no inventes:
-termina y en tu mensaje final lista las cuentas que ves para que la persona escriba el número en las instrucciones.
+termina y en tu mensaje final lista las cuentas que ves para que la persona elija y lo guardes en `cuentaMeta`.
 Al terminar, el espacio de Meta Ads (`public/meta.html`, publicado en Vercel junto al tablero de TikTok) debe mostrar los datos de ayer y tu análisis.
 
-**Solo tocas `public/meta/`.** El resto del repositorio (TikTok, `data.json`, scripts de Windsor) lo actualiza otra automatización: no lo modifiques.
+**Solo tocas `public/meta/`** (y `cuentaMeta` en `meta-config.json` si la persona te dio el número). El resto (TikTok, `data.json`) lo actualiza otra automatización: no lo modifiques.
 
 ## Reglas que no se rompen
 
@@ -20,7 +22,7 @@ Al terminar, el espacio de Meta Ads (`public/meta.html`, publicado en Vercel jun
    conector MCP Meta Ads. Nunca uses herramientas que crean, pausan, activan, duplican, actualizan o borran
    (`ads_create_*`, `ads_update_*`, `ads_activate_entity`, `ads_duplicate_entity`, `ads_*_delete*`, etc.).
 2. **Las cifras salen del script, no de ti.** Nunca escribas un número que no esté en `public/meta/datos.json`.
-3. En cada llamada al MCP envía `scheduled_task_run: true`, `advertiser_job: "report_measure_or_look_up"`,
+3. En cada llamada al MCP envía `scheduled_task_run` (`true` en una tarea programada, `false` si te lo pidieron en el chat), `advertiser_job: "report_measure_or_look_up"`,
    `reporting_purpose: ["metric_lookup"]` e `include_additional_context: false`.
    Si una respuesta trae `next_actions` de solo lectura puedes ejecutarlas, pero `raw.json` lleva solo las 6 consultas de abajo.
 
@@ -47,8 +49,8 @@ Reemplaza el archivo con esta forma (mira el `raw.json` actual como ejemplo exac
 ```json
 {
   "generado": "<fecha de hoy en Lima, sale de: TZ=America/Lima date +%F>",
-  "marca": "<nombre del negocio, de las instrucciones>",
-  "simboloMoneda": "<símbolo de la moneda de las instrucciones, por ejemplo S/; si no viene, S/>",
+  "marca": "<nombre del negocio>",
+  "simboloMoneda": "<símbolo de la moneda, por ejemplo S/>",
   "cuenta": { "id": "<número de la cuenta>", "nombre": "<el name que devuelve Meta para la cuenta>", "moneda": "<la unit de amount_spent, por ejemplo PEN>" },
   "anuncios_30d": [ ... ], "anuncios_7d": [ ... ], "conjuntos_30d": [ ... ],
   "cuenta_diario_30d": [ ... ], "edad_genero_30d": [ ... ], "plataforma_30d": [ ... ]
@@ -83,16 +85,16 @@ Lee `public/meta/datos.json` (sobre todo `kpis`, `ultimos7`, `previos7`, `anunci
   "resumen": ["3 frases cortas con cifras de datos.json (máx. 220 caracteres cada una)"],
   "acciones": [
     { "prioridad": "alta|media|baja", "que": "Qué hacer", "por_que": "Por qué, con la cifra que lo justifica",
-      "orden": "Texto listo para pegar en Claude con el MCP, o null si no es un cambio en Meta" }
+      "orden": "Texto listo para pegar en tu asistente con el MCP de Meta Ads, o null si no es un cambio en Meta" }
   ],
   "vigilar": "Una frase sobre lo que hay que mirar mañana",
-  "mensaje_cliente": "Mensaje corto y cálido para la persona que indican las instrucciones (si no la indican, para el dueño del negocio) (máx. 300 caracteres)",
-  "fuente": "Tarea de Claude en la nube · YYYY-MM-DD 7:15"
+  "mensaje_cliente": "Mensaje corto y cálido para la persona de `mensajePara` (si está vacío, para el dueño del negocio) (máx. 300 caracteres)",
+  "fuente": "<tu asistente, por ejemplo Claude, Codex o Antigravity> · YYYY-MM-DD HH:MM"
 }
 ```
 
 Cómo escribirlo:
-- Español de Perú, frases cortas, sin relleno. Montos con el símbolo de moneda de las instrucciones, así: `S/ 0.65` (punto decimal) y porcentajes `10 %`;
+- Español de Perú, frases cortas, sin relleno. Montos con el `simboloMoneda`, así: `S/ 0.65` (punto decimal) y porcentajes `10 %`;
   usa espacio de no separación (` `) después de `S/` y antes de `%`.
 - El titular dice **lo que cambió y importa hoy**, no lo de siempre. Compara últimos 7 días contra los 7 anteriores.
 - Usa las `alertas` del script como base de las acciones (de 1 a 3, ordenadas por prioridad). Puedes agregar

@@ -198,7 +198,7 @@ function render(){
   const nAl=items.filter(i=>i.lv==='alerta'||i.lv==='atencion').length;
   const conv7=kp('conversaciones'),comp7=kp('compras');
   const titulo=t&&m?`Esta semana tu TikTok sumó ${nf(t.nuevos7)} seguidores y ${m.marca} recibió ${nf(conv7.valor7)} conversaciones por WhatsApp`:'Tu cuadro de mando';
-  const sub=MA?.titular?`Claude sobre Meta Ads: ${MA.titular}.`:'';
+  const sub=MA?.titular?`La IA sobre Meta Ads: ${MA.titular}.`:'';
 
   const tkCard=t?`<div class="card ws"><div class="ws-top"><span class="av"><img src="${FOTO}" alt=""></span><div><h3>${esc(TK.cuenta||'TikTok')}</h3><small>@${esc(TK.usuario||'')} · datos al ${fd(t.last.date)}</small></div><span class="chan">TikTok · orgánico</span></div>
     <div class="mk"><div><small>Seguidores</small><b class="num">${nf(t.seguidores)}</b><span class="delta good">+${nf(t.nuevos7)} en 7 d</span></div>
@@ -213,7 +213,7 @@ function render(){
     <div><small>Costo por conv.</small><b class="num">${S(kp('costoConversacion').valor7)}</b>${delta(kp('costoConversacion').cambio7,-1)}</div>
     <div><small>Compras</small><b class="num">${nf(comp7.valor7)}</b>${delta(comp7.cambio7,1)}</div></div>
     <div><div class="cap" style="margin:0 0 4px">Conversaciones por WhatsApp · últimos 30 días</div><div class="chart" id="chMeta"></div></div>
-    <div class="ws-foot"><span>Fuente: MCP de Meta Ads · Claude en la nube · cada mañana</span><a class="btn" href="meta.html">Abrir Meta Ads ${icon('arrow',15)}</a></div></div>`:'';
+    <div class="ws-foot"><span>Fuente: MCP de Meta Ads · tu asistente de IA · cada mañana</span><a class="btn" href="meta.html">Abrir Meta Ads ${icon('arrow',15)}</a></div></div>`:'';
 
   const fr=(l,v,base,color,rate)=>`<div class="fr"><div class="top"><span>${l}</span><b class="num">${v==null?'—':nf(v)}</b></div><div class="bar"><i style="width:${v==null?0:Math.max(1.5,Math.sqrt(v/base)*100)}%;background:${color}"></i></div>${rate?`<div class="rate">${rate}</div>`:''}</div>`;
   const tkFun=t?[fr('Personas alcanzadas',t.alcance30,t.alcance30,'var(--s1)'),fr('Visitas al perfil',t.perfil30,t.alcance30,'var(--s1)',`${P(t.perfil30/t.alcance30*100,2)} de las alcanzadas`),fr('Clics al enlace de la bio',t.bio30,t.alcance30,'var(--s1)',`${P(t.bio30/t.perfil30*100,1)} de las visitas`),fr('Seguidores nuevos (netos)',t.nuevos30,t.alcance30,'var(--s1)')].join(''):'';
@@ -240,7 +240,7 @@ function render(){
   <div class="sec-t"><div><h2>Cómo se alimenta la plataforma</h2><p>Cada mañana, sin que tu computadora esté encendida.</p></div></div>
   <div class="grid g3">
     <div class="card src"><h2>TikTok orgánico</h2><div class="row"><span class="step">TikTok</span><span class="arrow">→</span><span class="step">Windsor.ai</span><span class="arrow">→</span><span class="step">GitHub Actions</span></div><span class="ok"><i></i>Último dato: ${t?fd(t.last.date):'—'} · actualizado ${TK?fd(TK.actualizado):'—'}</span><p class="cap" style="margin:0">Un script fijo trae las cifras cada mañana.</p></div>
-    <div class="card src"><h2>Meta Ads pagado</h2><div class="row"><span class="step">Meta Ads</span><span class="arrow">→</span><span class="step">MCP de Meta</span><span class="arrow">→</span><span class="step">Claude en la nube</span></div><span class="ok"><i></i>Último dato: ${m?fd(m.rango.hasta):'—'} · controles ${m?m.controles.filter(c=>c.ok).length+'/'+m.controles.length:'—'}</span><p class="cap" style="margin:0">Claude lee la cuenta (solo lectura), un script calcula y verifica, y Claude escribe el análisis.</p></div>
+    <div class="card src"><h2>Meta Ads pagado</h2><div class="row"><span class="step">Meta Ads</span><span class="arrow">→</span><span class="step">MCP de Meta</span><span class="arrow">→</span><span class="step">Tu asistente de IA</span></div><span class="ok"><i></i>Último dato: ${m?fd(m.rango.hasta):'—'} · controles ${m?m.controles.filter(c=>c.ok).length+'/'+m.controles.length:'—'}</span><p class="cap" style="margin:0">La IA lee la cuenta (solo lectura), un programa calcula y verifica, y la IA escribe el análisis.</p></div>
     <div class="card add"><h2>${icon('plus',18)} Suma tu próximo canal</h2><p class="cap" style="margin:0">El mismo marco recibe cualquier fuente con datos diarios.</p><div class="pills"><span>Instagram</span><span>Google Ads</span><span>Ventas del CRM</span><span>Tienda online</span></div></div>
   </div>`;
   charts.length=0;

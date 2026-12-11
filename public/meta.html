@@ -384,7 +384,7 @@ function gauge(pct){
 
 /* ================= vistas ================= */
 const VIEWS=[
-  {sec:'Hoy',items:[{id:'mando',ic:'home',t:'Centro de mando'},{id:'analisis',ic:'spark',t:'Análisis de Claude'}]},
+  {sec:'Hoy',items:[{id:'mando',ic:'home',t:'Centro de mando'},{id:'analisis',ic:'spark',t:'Análisis de la IA'}]},
   {sec:'Rendimiento',items:[{id:'tendencia',ic:'trend',t:'Tendencia diaria'},{id:'embudo',ic:'funnel',t:'Embudo de ventas'}]},
   {sec:'Contenido',items:[{id:'creativos',ic:'film',t:'Creativos y retención'}]},
   {sec:'Público',items:[{id:'audiencia',ic:'users',t:'Audiencia'}]},
@@ -430,7 +430,7 @@ function drawMain(){
   (m.type==='col'?columns:line)(el,{vals:D.dias.map(d=>({f:d.fecha,v:m.v(d),extra:extraOf(d)})),fmt:m.f,color:m.c,label:m.t});
   $('mainTbl').innerHTML=`<table><thead><tr><th>Día</th><th>${m.t}</th><th>Conversaciones</th><th>Compras</th><th>Inversión</th></tr></thead><tbody>${D.dias.map(d=>`<tr><td>${fdl(d.fecha)}</td><td>${m.f(m.v(d))}</td><td>${nf(d.conversaciones)}</td><td>${nf(d.compras)}</td><td>${S(d.gasto)}</td></tr>`).join('')}</tbody></table>`;
 }
-const actRow=(a,i,full)=>`<div class="act"><span class="n">${i+1}</span><div><span class="pri ${esc(a.prioridad)}">Prioridad ${esc(a.prioridad)}</span><b>${esc(a.que)}</b><p>${esc(a.por_que)}</p>${full&&a.orden?`<p style="font-size:12.5px;color:var(--text-3)">Orden para pegar en Claude: «${esc(a.orden)}»</p>`:''}</div>${a.orden?`<button class="btn ${full?'':'ghost'}" type="button" data-orden="${i}">${icon('copy',15)} Copiar orden para Claude</button>`:'<span></span>'}</div>`;
+const actRow=(a,i,full)=>`<div class="act"><span class="n">${i+1}</span><div><span class="pri ${esc(a.prioridad)}">Prioridad ${esc(a.prioridad)}</span><b>${esc(a.que)}</b><p>${esc(a.por_que)}</p>${full&&a.orden?`<p style="font-size:12.5px;color:var(--text-3)">Orden para pegar en tu asistente: «${esc(a.orden)}»</p>`:''}</div>${a.orden?`<button class="btn ${full?'':'ghost'}" type="button" data-orden="${i}">${icon('copy',15)} Copiar orden</button>`:'<span></span>'}</div>`;
 
 function vMando(){
   const t=D.total,u=D.ultimos7,p=D.previos7,kp=id=>D.kpis.find(k=>k.id===id);
@@ -438,7 +438,7 @@ function vMando(){
   const fb=D.plataformas.find(x=>x.plataforma==='facebook')||{},ig=D.plataformas.find(x=>x.plataforma==='instagram')||{};
   const arrow=(c,dir)=>{const good=(c>=0)===(dir>0);return`<em class="${Math.abs(c)<1?'':good?'good':'bad'}">${c>=0?'▲':'▼'} ${nf(Math.abs(c),1)} %`};
   return`
-  <section class="hero"><img class="mark" src="${PF.logo()||PF.ini(D.marca)}" alt=""><span class="tag"><i></i>Análisis de Claude · ${fdl(A?.fecha||D.generado)}</span>
+  <section class="hero"><img class="mark" src="${PF.logo()||PF.ini(D.marca)}" alt=""><span class="tag"><i></i>Análisis de la IA · ${fdl(A?.fecha||D.generado)}</span>
     <h1>${esc(A?.titular||`${nf(t.conversaciones)} conversaciones en 30 días`)}</h1>
     <p>${esc((A?.resumen||[])[0]||'')}</p>
     <div class="hero-stats">
@@ -465,18 +465,18 @@ function vMando(){
         <div class="mini-stat"><span>Impresiones</span><b class="num">${nf(t.impresiones)}</b></div></div>
     </div>
   </div>
-  <div class="card"><div class="card-head"><div><h2>Qué hacer hoy</h2><p class="cap">Lo propone Claude con las cifras del día. Nada cambia en Meta sin tu aprobación.</p></div><a class="btn ghost" href="#analisis">${icon('spark',15)} Ver el análisis completo</a></div><div class="acts">${(A?.acciones||[]).map((a,i)=>actRow(a,i,false)).join('')||'<p class="cap">El análisis de hoy aún no está listo.</p>'}</div></div>`;
+  <div class="card"><div class="card-head"><div><h2>Qué hacer hoy</h2><p class="cap">Lo propone la IA con las cifras del día. Nada cambia en Meta sin tu aprobación.</p></div><a class="btn ghost" href="#analisis">${icon('spark',15)} Ver el análisis completo</a></div><div class="acts">${(A?.acciones||[]).map((a,i)=>actRow(a,i,false)).join('')||'<p class="cap">El análisis de hoy aún no está listo.</p>'}</div></div>`;
 }
 
 function vAnalisis(){
-  if(!A)return head('Análisis de Claude','El análisis de hoy aún no está listo','');
-  return head('Análisis de Claude · '+fdl(A.fecha||D.generado),esc(A.titular),'Escrito por Claude a las 7:00 a. m. Todas las cifras salen del cálculo verificado del tablero.',chips())+`
+  if(!A)return head('Análisis de la IA','El análisis de hoy aún no está listo','');
+  return head('Análisis de la IA · '+fdl(A.fecha||D.generado),esc(A.titular),'Escrito por tu asistente de IA. Todas las cifras salen del cálculo verificado del tablero.',chips())+`
   <div class="grid g-main">
     <div class="card"><h2>Resumen del día</h2><p class="cap">Lo esencial de la cuenta en un minuto.</p><ul class="list">${(A.resumen||[]).map(r=>`<li>${esc(r)}</li>`).join('')}</ul>
       ${A.vigilar?`<div class="watch" style="margin-top:18px">${icon('eye',20)}<div><b>Qué vigilar</b><br>${esc(A.vigilar)}</div></div>`:''}</div>
     <div class="card"><h2>Mensaje para la clienta</h2><p class="cap">Listo para enviar por WhatsApp.</p>${A.mensaje_cliente?`<div class="bubble">${esc(A.mensaje_cliente)}</div><button class="btn" type="button" id="cpCli" style="margin-top:14px">${icon('whats',16)} Copiar mensaje</button>`:'<p class="cap">Sin mensaje hoy.</p>'}</div>
   </div>
-  <div class="card"><h2>Acciones recomendadas</h2><p class="cap">Si una acción cambia algo en Meta, copia la orden y pégala en Claude: te pedirá confirmación antes de aplicarla.</p><div class="acts">${(A.acciones||[]).map((a,i)=>actRow(a,i,true)).join('')}</div></div>
+  <div class="card"><h2>Acciones recomendadas</h2><p class="cap">Si una acción cambia algo en Meta, copia la orden y pégala en tu asistente con el conector de Meta: te pedirá confirmación antes de aplicarla.</p><div class="acts">${(A.acciones||[]).map((a,i)=>actRow(a,i,true)).join('')}</div></div>
   <p class="foot">${esc(A.fuente||'')}</p>`;
 }
 
@@ -555,11 +555,11 @@ function vAudiencia(){
 function vAlertas(){
   const LV={alerta:['Alerta','alert'],atencion:['Atención','alert'],bien:['Va bien','ok'],hallazgo:['Hallazgo','bulb']};
   return head('Alertas y reglas',`${D.alertas.length} señales en la cuenta hoy`,'Cada mañana las reglas revisan caídas de CTR o de compras, alzas de costo, gancho débil, fatiga, anuncios sin entrega y ritmo del presupuesto.',chips())+`
-  <div class="grid g2">${D.alertas.map(a=>{const[l,ic]=LV[a.nivel]||['Aviso','info'];return`<div class="alert lv-${esc(a.nivel)}"><span class="ic">${icon(ic,20)}</span><div><span class="lv">${l}</span><b>${esc(a.titulo)}</b><p>${esc(a.detalle)}</p>${a.orden?`<button class="btn ghost" style="margin-top:12px" type="button" data-copy="${esc(a.orden)}">${icon('copy',15)} Copiar orden para Claude</button>`:''}</div></div>`}).join('')||'<div class="card">Sin alertas hoy.</div>'}</div>`;
+  <div class="grid g2">${D.alertas.map(a=>{const[l,ic]=LV[a.nivel]||['Aviso','info'];return`<div class="alert lv-${esc(a.nivel)}"><span class="ic">${icon(ic,20)}</span><div><span class="lv">${l}</span><b>${esc(a.titulo)}</b><p>${esc(a.detalle)}</p>${a.orden?`<button class="btn ghost" style="margin-top:12px" type="button" data-copy="${esc(a.orden)}">${icon('copy',15)} Copiar orden</button>`:''}</div></div>`}).join('')||'<div class="card">Sin alertas hoy.</div>'}</div>`;
 }
 
 function vCalidad(){
-  const steps=[['7:00 a. m. · nube','Claude lee Meta Ads','Seis consultas de solo lectura con el MCP de Meta Ads. No puede crear, pausar ni editar nada.'],['Cálculo','Un script calcula','Todas las cifras y reglas salen de un programa fijo, no de la IA.'],['Control','5 cruces de datos','Si el gasto o las conversaciones no cuadran entre consultas, no se publica.'],['Análisis','Claude escribe','Titular, acciones y mensaje para la clienta, solo con cifras verificadas.'],['Publicación','GitHub + Vercel','Cada día queda guardado como una versión y el tablero se actualiza solo.']];
+  const steps=[['7:00 a. m. · nube','Tu asistente lee Meta Ads','Seis consultas de solo lectura con el MCP de Meta Ads. No puede crear, pausar ni editar nada.'],['Cálculo','Un script calcula','Todas las cifras y reglas salen de un programa fijo, no de la IA.'],['Control','5 cruces de datos','Si el gasto o las conversaciones no cuadran entre consultas, no se publica.'],['Análisis','La IA escribe','Titular, acciones y mensaje para la clienta, solo con cifras verificadas.'],['Publicación','GitHub + Vercel','Cada día queda guardado como una versión y el tablero se actualiza solo.']];
   return head('Calidad de datos',D.calidadOk?'Todos los controles pasaron hoy':'Hay controles que no pasaron','Cómo se arma el tablero cada mañana y qué se verifica antes de mostrar una cifra.',chips())+`
   <div class="card"><h2>El recorrido de cada mañana</h2><p class="cap">Funciona aunque tu computadora esté apagada.</p><div class="pipe" style="margin-top:20px">${steps.map(s=>`<div><small>${s[0]}</small><b>${s[1]}</b><p>${s[2]}</p></div>`).join('')}</div></div>
   <div class="card"><h2>Controles de hoy</h2><p class="cap">Cruces entre distintas consultas a Meta. Si alguno no cuadra, el tablero no se actualiza.</p><ul class="checks">${D.controles.map(c=>`<li><span class="ok ${c.ok?'':'ko'}">${icon(c.ok?'check':'x',15)}</span>${esc(c.control)}<span class="d">${esc(c.detalle)}</span></li>`).join('')}</ul></div>
@@ -606,8 +606,8 @@ Promise.all([
   fetch('meta/analisis.json',{cache:'no-store'}).then(r=>r.ok?r.json():null).catch(()=>null)
 ]).then(([d,a])=>{
   D=d;A=a;if(D.moneda)MON=D.moneda;nav();
-  if(D.demo)$('demo').innerHTML='<div class="demo">Estás viendo <b>datos de ejemplo</b>. Cuando la tarea de Claude haga su primera actualización aparecerán los de tu cuenta.</div>';
-  PF.foot('Meta Ads · datos al '+fd(D.rango.hasta),'Actualizado el '+fdl(D.generado)+' por Claude');
+  if(D.demo)$('demo').innerHTML='<div class="demo">Estás viendo <b>datos de ejemplo</b>. Cuando tu asistente haga la primera actualización aparecerán los de tu cuenta.</div>';
+  PF.foot('Meta Ads · datos al '+fd(D.rango.hasta),'Actualizado el '+fdl(D.generado)+' por tu asistente de IA');
   show(location.hash.slice(1)||'mando');
 }).catch(()=>{$('err').style.display='block'});
 }
