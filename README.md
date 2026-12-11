@@ -15,7 +15,7 @@ Mientras no conectes tus cuentas verás **datos de ejemplo** con un aviso amaril
 
 ## Cómo instalarla
 
-Sigue la **guía visual** que te compartió Hugo: va paso a paso y solo usas el navegador.
+Sigue la **guía visual**: https://claude.ai/artifact/VdDytJg5uU7eA78TYGtrJr (va paso a paso y solo usas el navegador).
 En resumen:
 
 1. **Use this template** → crea tu repositorio (privado).
